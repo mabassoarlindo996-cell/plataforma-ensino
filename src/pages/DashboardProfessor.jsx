@@ -52,6 +52,49 @@ function DashboardProfessor() {
     else fetchStudents();
   };
 
+  // NOVA FUNÇÃO: Desativar aluno
+  const desativarAluno = async (id) => {
+    const confirmar = window.confirm(
+      "Tens a certeza que queres desativar este aluno?",
+    );
+    if (confirmar) {
+      setError(null);
+      const { error } = await supabase
+        .from("profiles")
+        .update({ status: "inativo" })
+        .eq("id", id);
+
+      if (error) setError("Erro ao desativar: " + error.message);
+      else fetchStudents();
+    }
+  };
+
+  // NOVA FUNÇÃO: Ativar aluno (voltar a aprovado)
+  const ativarAluno = async (id) => {
+    setError(null);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ status: "aprovado" })
+      .eq("id", id);
+
+    if (error) setError("Erro ao ativar: " + error.message);
+    else fetchStudents();
+  };
+
+  // NOVA FUNÇÃO: Eliminar aluno
+  const eliminarAluno = async (id) => {
+    const confirmar = window.confirm(
+      "Tens a certeza que queres ELIMINAR este aluno? Esta ação não pode ser desfeita!",
+    );
+    if (confirmar) {
+      setError(null);
+      const { error } = await supabase.from("profiles").delete().eq("id", id);
+
+      if (error) setError("Erro ao eliminar: " + error.message);
+      else fetchStudents();
+    }
+  };
+
   const totalStudents = students.length;
   const pendingStudents = students.filter(
     (s) => s.status === "pendente",
@@ -199,23 +242,89 @@ function DashboardProfessor() {
                                 ? "#dcfce7"
                                 : student.status === "pendente"
                                   ? "#fef9c3"
-                                  : "#fee2e2",
+                                  : student.status === "inativo"
+                                    ? "#f1f5f9"
+                                    : "#fee2e2",
                             color:
                               student.status === "aprovado"
                                 ? "#166534"
                                 : student.status === "pendente"
                                   ? "#854d0e"
-                                  : "#991b1b",
+                                  : student.status === "inativo"
+                                    ? "#64748b"
+                                    : "#991b1b",
                           }}
                         >
                           {student.status.toUpperCase()}
                         </span>
                       </td>
                       <td style={{ padding: "10px" }}>
-                        {student.status === "pendente" && (
-                          <div style={{ display: "flex", gap: "10px" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "8px",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          {/* Botões para PENDENTE */}
+                          {student.status === "pendente" && (
+                            <>
+                              <button
+                                onClick={() => approveStudent(student.id)}
+                                style={{
+                                  background: "#22c55e",
+                                  color: "white",
+                                  border: "none",
+                                  padding: "5px 10px",
+                                  borderRadius: "4px",
+                                  cursor: "pointer",
+                                  fontWeight: "bold",
+                                  fontSize: "0.8rem",
+                                }}
+                              >
+                                Aprovar
+                              </button>
+                              <button
+                                onClick={() => rejectStudent(student.id)}
+                                style={{
+                                  background: "#ef4444",
+                                  color: "white",
+                                  border: "none",
+                                  padding: "5px 10px",
+                                  borderRadius: "4px",
+                                  cursor: "pointer",
+                                  fontWeight: "bold",
+                                  fontSize: "0.8rem",
+                                }}
+                              >
+                                Rejeitar
+                              </button>
+                            </>
+                          )}
+
+                          {/* Botões para APROVADO */}
+                          {student.status === "aprovado" && (
                             <button
-                              onClick={() => approveStudent(student.id)}
+                              onClick={() => desativarAluno(student.id)}
+                              style={{
+                                background: "#f59e0b",
+                                color: "white",
+                                border: "none",
+                                padding: "5px 10px",
+                                borderRadius: "4px",
+                                cursor: "pointer",
+                                fontWeight: "bold",
+                                fontSize: "0.8rem",
+                              }}
+                            >
+                              🚫 Desativar
+                            </button>
+                          )}
+
+                          {/* Botões para INATIVO */}
+                          {student.status === "inativo" && (
+                            <button
+                              onClick={() => ativarAluno(student.id)}
                               style={{
                                 background: "#22c55e",
                                 color: "white",
@@ -224,26 +333,30 @@ function DashboardProfessor() {
                                 borderRadius: "4px",
                                 cursor: "pointer",
                                 fontWeight: "bold",
+                                fontSize: "0.8rem",
                               }}
                             >
-                              Aprovar
+                              ✅ Ativar
                             </button>
-                            <button
-                              onClick={() => rejectStudent(student.id)}
-                              style={{
-                                background: "#ef4444",
-                                color: "white",
-                                border: "none",
-                                padding: "5px 10px",
-                                borderRadius: "4px",
-                                cursor: "pointer",
-                                fontWeight: "bold",
-                              }}
-                            >
-                              Rejeitar
-                            </button>
-                          </div>
-                        )}
+                          )}
+
+                          {/* Botão de ELIMINAR (sempre visível) */}
+                          <button
+                            onClick={() => eliminarAluno(student.id)}
+                            style={{
+                              background: "#ef4444",
+                              color: "white",
+                              border: "none",
+                              padding: "5px 10px",
+                              borderRadius: "4px",
+                              cursor: "pointer",
+                              fontWeight: "bold",
+                              fontSize: "0.8rem",
+                            }}
+                          >
+                            🗑️ Eliminar
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
