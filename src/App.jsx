@@ -15,6 +15,7 @@ import Sobre from "./pages/Sobre";
 
 // Páginas do Professor
 import DashboardProfessor from "./pages/DashboardProfessor";
+import ClassesProfessor from "./pages/ClassesProfessor"; // NOVA PÁGINA
 import DisciplinasProfessor from "./pages/DisciplinasProfessor";
 import PedidosAcesso from "./pages/PedidosAcesso";
 import GerirAulas from "./pages/GerirAulas";
@@ -54,24 +55,16 @@ function App() {
 
         {/* ===== ROTAS DO PROFESSOR ===== */}
         <Route path="/dashboard" element={<DashboardProfessor />} />
-        <Route
-          path="/dashboard/disciplinas"
-          element={<DisciplinasProfessor />}
-        />
+        <Route path="/dashboard/classes" element={<ClassesProfessor />} /> {/* NOVA ROTA */}
+        <Route path="/dashboard/disciplinas" element={<DisciplinasProfessor />} />
         <Route path="/dashboard/pedidos" element={<PedidosAcesso />} />
         <Route path="/dashboard/aulas/:disciplinaId" element={<GerirAulas />} />
-        <Route
-          path="/dashboard/aulas-vivo-prof"
-          element={<AulasAoVivoProfessor />}
-        />
+        <Route path="/dashboard/aulas-vivo-prof" element={<AulasAoVivoProfessor />} />
         <Route path="/dashboard/configuracoes" element={<Configuracoes />} />
 
         {/* ===== ROTAS DO ESTUDANTE ===== */}
         <Route path="/dashboard-estudante" element={<DashboardEstudante />} />
-        <Route
-          path="/dashboard-estudante/disciplinas"
-          element={<MinhasDisciplinasEstudante />}
-        />
+        <Route path="/dashboard-estudante/disciplinas" element={<MinhasDisciplinasEstudante />} />
 
         {/* ===== ROTAS PARTILHADAS ===== */}
         <Route path="/dashboard/aulas-vivo" element={<AulaAoVivo />} />
