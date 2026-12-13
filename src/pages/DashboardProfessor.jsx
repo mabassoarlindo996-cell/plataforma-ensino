@@ -9,7 +9,7 @@ function DashboardProfessor() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [menuAberto, setMenuAberto] = useState(false);
-  const [naoLidas, setNaoLidas] = useState(0); // NOVO: Contador de mensagens
+  const [naoLidas, setNaoLidas] = useState(0); // Contador de mensagens não lidas
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -28,7 +28,7 @@ function DashboardProfessor() {
     if (studentsError) setError(studentsError.message);
     else setStudents(studentsData || []);
 
-    // 2. Contar mensagens não lidas
+    // 2. Contar mensagens não lidas (CORRIGIDO: apenas as não lidas)
     if (user) {
       const { count } = await supabase
         .from('mensagens')
@@ -121,7 +121,7 @@ function DashboardProfessor() {
           <Link to="/dashboard/disciplinas" className="nav-item" onClick={() => setMenuAberto(false)}><span>📚</span> Minhas Disciplinas</Link>
           <Link to="/dashboard/aulas-vivo-prof" className="nav-item" onClick={() => setMenuAberto(false)}><span>📹</span> Aulas ao Vivo</Link>
           
-          {/* NOVO: Link de Mensagens com Badge */}
+          {/* BADGE DE MENSAGENS CORRIGIDO */}
           <Link to="/dashboard/mensagens" className="nav-item" onClick={() => setMenuAberto(false)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span><span>💬</span> Mensagens</span>
             {naoLidas > 0 && (

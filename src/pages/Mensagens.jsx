@@ -56,8 +56,11 @@ function Mensagens() {
     setMensagens(data || [])
     setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
 
-    // Marcar mensagens recebidas como lidas
-    const idsNaoLidas = (data || []).filter(m => m.destinatario_id === user.id && !m.lida).map(m => m.id)
+    // MARCAR COMO LIDA: Se for o destinatário, marca as mensagens como lidas
+    const idsNaoLidas = (data || [])
+      .filter(m => m.destinatario_id === user.id && m.lida === false)
+      .map(m => m.id)
+    
     if (idsNaoLidas.length > 0) {
       await supabase.from('mensagens').update({ lida: true }).in('id', idsNaoLidas)
     }

@@ -10,27 +10,27 @@ function DashboardEstudante() {
   const [aulasAoVivo, setAulasAoVivo] = useState([])
   const [loading, setLoading] = useState(true)
   const [menuAberto, setMenuAberto] = useState(false)
-  const [naoLidas, setNaoLidas] = useState(0) // NOVO: Contador de mensagens
+  const [naoLidas, setNaoLidas] = useState(0)
 
   useEffect(() => {
     const fetchTudo = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       
       if (user) {
-        // 1. Nome
+        // 1. Nome do Aluno
         const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).single()
         if (profile) setNomeAluno(profile.full_name)
 
-        // 2. Contar mensagens não lidas
+        // 2. CONTAR MENSAGENS NÃO LIDAS (Correção: Filtrar por 'lida = false')
         const { count } = await supabase
           .from('mensagens')
           .select('*', { count: 'exact', head: true })
           .eq('destinatario_id', user.id)
-          .eq('lida', false)
+          .eq('lida', false) // <-- ESTA É A CHAVE: só conta se não estiver lida
         
         setNaoLidas(count || 0)
 
-        // 3. Aulas
+        // 3. Aulas gravadas e ao vivo
         const { data: inscricoes } = await supabase
           .from('inscricoes')
           .select('classe_id')
@@ -40,26 +40,14 @@ function DashboardEstudante() {
         const classesIds = inscricoes?.map(i => i.classe_id).filter(id => id) || []
 
         if (classesIds.length > 0) {
-          const { data: disciplinasData } = await supabase
-            .from('disciplinas')
-            .select('id')
-            .in('classe_id', classesIds)
-
+          const { data: disciplinasData } = await supabase.from('disciplinas').select('id').in('classe_id', classesIds)
           const disciplinasIds = disciplinasData?.map(d => d.id) || []
 
           if (disciplinasIds.length > 0) {
-            const { data: aulasData } = await supabase
-              .from('aulas')
-              .select('*, disciplinas(nome)')
-              .in('disciplina_id', disciplinasIds)
-              .order('created_at', { ascending: false })
+            const { data: aulasData } = await supabase.from('aulas').select('*, disciplinas(nome)').in('disciplina_id', disciplinasIds).order('created_at', { ascending: false })
             setAulas(aulasData || [])
 
-            const { data: aoVivoData } = await supabase
-              .from('aulas_ao_vivo')
-              .select('*, disciplinas(nome)')
-              .in('disciplina_id', disciplinasIds)
-              .order('data_hora', { ascending: true })
+            const { data: aoVivoData } = await supabase.from('aulas_ao_vivo').select('*, disciplinas(nome)').in('disciplina_id', disciplinasIds).order('data_hora', { ascending: true })
             setAulasAoVivo(aoVivoData || [])
           }
         }
@@ -101,7 +89,7 @@ function DashboardEstudante() {
           <Link to="/dashboard-estudante/disciplinas" className="nav-item" onClick={() => setMenuAberto(false)}><span>📖</span> Minhas Disciplinas</Link>
           <Link to="/dashboard-estudante/enviar-exercicio" className="nav-item" onClick={() => setMenuAberto(false)}><span>📤</span> Enviar Exercício</Link>
           
-          {/* NOVO: Badge de notificação */}
+          {/* NOTIFICAÇÃO AQUI */}
           <Link to="/dashboard/mensagens" className="nav-item" onClick={() => setMenuAberto(false)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span><span>💬</span> Mensagens</span>
             {naoLidas > 0 && (
