@@ -3,19 +3,20 @@
   display: flex;
   min-height: 100vh;
   background-color: #f8fafc;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 /* --- BARRA LATERAL (SIDEBAR) --- */
 .sidebar {
   width: 260px;
-  background-color: #0b1c36; /* Azul escuro */
+  background-color: #0b1c36;
   color: #94a3b8;
   display: flex;
   flex-direction: column;
   border-right: 1px solid #1e3a8a;
   min-height: 100vh;
   flex-shrink: 0;
+  transition: transform 0.3s ease;
 }
 
 .sidebar-brand {
@@ -27,18 +28,8 @@
   color: white;
 }
 
-.sidebar-brand h2 {
-  font-size: 1rem;
-  font-weight: bold;
-  letter-spacing: 1px;
-  margin: 0;
-}
-
-.sidebar-subtitle {
-  font-size: 0.7rem;
-  color: #64748b;
-  display: block;
-}
+.sidebar-brand h2 { font-size: 1rem; font-weight: bold; letter-spacing: 1px; margin: 0; }
+.sidebar-subtitle { font-size: 0.7rem; color: #64748b; display: block; }
 
 .sidebar-nav {
   display: flex;
@@ -48,17 +39,9 @@
   overflow-y: auto;
 }
 
-/* Barra de rolagem elegante */
-.sidebar-nav::-webkit-scrollbar {
-  width: 6px;
-}
-.sidebar-nav::-webkit-scrollbar-track {
-  background: #0b1c36;
-}
-.sidebar-nav::-webkit-scrollbar-thumb {
-  background: #1e3a8a;
-  border-radius: 4px;
-}
+.sidebar-nav::-webkit-scrollbar { width: 6px; }
+.sidebar-nav::-webkit-scrollbar-track { background: #0b1c36; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: #1e3a8a; border-radius: 4px; }
 
 .nav-item {
   display: flex;
@@ -72,11 +55,10 @@
   white-space: nowrap;
 }
 
-.nav-item:hover,
-.nav-item.active {
+.nav-item:hover, .nav-item.active {
   background-color: #1e3a8a;
   color: white;
-  border-left: 4px solid #fcd34d; /* Detalhe dourado */
+  border-left: 4px solid #fcd34d;
 }
 
 .btn-logout {
@@ -91,10 +73,7 @@
   transition: 0.2s;
 }
 
-.btn-logout:hover {
-  background: #ef4444;
-  color: white;
-}
+.btn-logout:hover { background: #ef4444; color: white; }
 
 /* --- CONTEÚDO PRINCIPAL --- */
 .dashboard-content {
@@ -110,16 +89,8 @@
   margin-bottom: 2.5rem;
 }
 
-.header-left h1 {
-  font-size: 1.8rem;
-  color: #0b1c36;
-  margin-bottom: 0.3rem;
-}
-
-.header-left p {
-  color: #64748b;
-  font-size: 0.95rem;
-}
+.header-left h1 { font-size: 1.8rem; color: #0b1c36; margin-bottom: 0.3rem; }
+.header-left p { color: #64748b; font-size: 0.95rem; }
 
 /* --- GRELHA DE ESTATÍSTICAS --- */
 .stats-grid {
@@ -149,38 +120,16 @@
   font-size: 1.5rem;
 }
 
-/* Cores dos Ícones */
-.stat-icon.blue {
-  background: #eff6ff;
-  color: #3b82f6;
-}
-.stat-icon.green {
-  background: #f0fdf4;
-  color: #22c55e;
-}
-.stat-icon.red {
-  background: #fef2f2;
-  color: #ef4444;
-}
+.stat-icon.blue { background: #eff6ff; color: #3b82f6; }
+.stat-icon.green { background: #f0fdf4; color: #22c55e; }
+.stat-icon.red { background: #fef2f2; color: #ef4444; }
+.stat-icon.yellow { background: #fefce8; color: #eab308; }
 
-.stat-info {
-  display: flex;
-  flex-direction: column;
-}
+.stat-info { display: flex; flex-direction: column; }
+.stat-label { font-size: 0.85rem; color: #64748b; margin-bottom: 0.2rem; }
+.stat-value { font-size: 1.8rem; color: #0b1c36; font-weight: bold; }
 
-.stat-label {
-  font-size: 0.85rem;
-  color: #64748b;
-  margin-bottom: 0.2rem;
-}
-
-.stat-value {
-  font-size: 1.8rem;
-  color: #0b1c36;
-  font-weight: bold;
-}
-
-/* --- SECÇÕES INFERIORES --- */
+/* --- SECÇÕES --- */
 .section-card {
   background: white;
   padding: 1.5rem;
@@ -196,8 +145,75 @@
   padding-bottom: 0.5rem;
 }
 
-.empty-state {
-  color: #94a3b8;
-  font-size: 0.9rem;
-  margin-bottom: 1rem;
+.empty-state { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; }
+
+/* --- BOTÃO DE MENU MOBILE (Escondido no PC) --- */
+.mobile-menu-btn {
+  display: none; /* Escondido por defeito */
+  font-size: 1.5rem;
+  background: none;
+  border: none;
+  color: #0b1c36;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+/* ========================================= */
+/* MEDIA QUERIES - RESPONSIVIDADE TELEMÓVEL  */
+/* ========================================= */
+@media (max-width: 768px) {
+  .dashboard-layout {
+    flex-direction: column;
+  }
+
+  /* Esconde a barra lateral por defeito no telemóvel */
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 1000;
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* MOSTRA o botão de menu no telemóvel */
+  .mobile-menu-btn {
+    display: block;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .dashboard-content {
+    padding: 1rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-card table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  /* Ajuste do cabeçalho para ficar bonito com o botão */
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+  
+  .header-left h1 {
+    font-size: 1.3rem;
+  }
 }

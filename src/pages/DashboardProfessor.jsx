@@ -8,26 +8,42 @@ function DashboardProfessor() {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [menuAberto, setMenuAberto] = useState(false);
+  const [naoLidas, setNaoLidas] = useState(0); // NOVO: Contador de mensagens
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/login");
   };
 
-  const fetchStudents = async () => {
-    const { data, error } = await supabase
+  const fetchDados = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    // 1. Estudantes
+    const { data: studentsData, error: studentsError } = await supabase
       .from("profiles")
       .select("*")
       .eq("role", "estudante");
 
-    if (error) setError(error.message);
-    else setStudents(data || []);
+    if (studentsError) setError(studentsError.message);
+    else setStudents(studentsData || []);
+
+    // 2. Contar mensagens não lidas
+    if (user) {
+      const { count } = await supabase
+        .from('mensagens')
+        .select('*', { count: 'exact', head: true })
+        .eq('destinatario_id', user.id)
+        .eq('lida', false);
+      
+      setNaoLidas(count || 0);
+    }
 
     setLoading(false);
   };
 
   useEffect(() => {
-    fetchStudents();
+    fetchDados();
   }, []);
 
   const approveStudent = async (id) => {
@@ -38,7 +54,7 @@ function DashboardProfessor() {
       .eq("id", id);
 
     if (error) setError("Erro ao aprovar: " + error.message);
-    else fetchStudents();
+    else fetchDados();
   };
 
   const rejectStudent = async (id) => {
@@ -49,7 +65,7 @@ function DashboardProfessor() {
       .eq("id", id);
 
     if (error) setError("Erro ao rejeitar: " + error.message);
-    else fetchStudents();
+    else fetchDados();
   };
 
   const desativarAluno = async (id) => {
@@ -61,7 +77,7 @@ function DashboardProfessor() {
         .update({ status: "inativo" })
         .eq("id", id);
       if (error) setError("Erro ao desativar: " + error.message);
-      else fetchStudents();
+      else fetchDados();
     }
   };
 
@@ -72,7 +88,7 @@ function DashboardProfessor() {
       .update({ status: "aprovado" })
       .eq("id", id);
     if (error) setError("Erro ao ativar: " + error.message);
-    else fetchStudents();
+    else fetchDados();
   };
 
   const eliminarAluno = async (id) => {
@@ -81,7 +97,7 @@ function DashboardProfessor() {
       setError(null);
       const { error } = await supabase.from("profiles").delete().eq("id", id);
       if (error) setError("Erro ao eliminar: " + error.message);
-      else fetchStudents();
+      else fetchDados();
     }
   };
 
@@ -91,7 +107,7 @@ function DashboardProfessor() {
 
   return (
     <div className="dashboard-layout">
-      <aside className="sidebar">
+      <aside className={`sidebar ${menuAberto ? "open" : ""}`}>
         <div className="sidebar-brand">
           <div>
             <h2>NASCER DO SOL</h2>
@@ -99,14 +115,24 @@ function DashboardProfessor() {
           </div>
         </div>
         <nav className="sidebar-nav">
-          <Link to="/dashboard" className="nav-item active"><span>🏠</span> Painel Principal</Link>
-          <Link to="/dashboard/pedidos" className="nav-item"><span>📝</span> Pedidos de Acesso</Link>
-          <Link to="/dashboard/classes" className="nav-item"><span>🏫</span> Minhas Classes</Link>
-          <Link to="/dashboard/disciplinas" className="nav-item"><span>📚</span> Minhas Disciplinas</Link>
-          <Link to="/dashboard/aulas-vivo-prof" className="nav-item"><span>📹</span> Aulas ao Vivo</Link>
-          <Link to="/dashboard/mensagens" className="nav-item"><span>💬</span> Mensagens</Link>
-          <Link to="/dashboard/configuracoes" className="nav-item"><span>⚙️</span> Configurações</Link>
-          <Link to="/sobre" className="nav-item"><span>ℹ️</span> Sobre</Link>
+          <Link to="/dashboard" className="nav-item active" onClick={() => setMenuAberto(false)}><span>🏠</span> Painel Principal</Link>
+          <Link to="/dashboard/pedidos" className="nav-item" onClick={() => setMenuAberto(false)}><span>📝</span> Pedidos de Acesso</Link>
+          <Link to="/dashboard/classes" className="nav-item" onClick={() => setMenuAberto(false)}><span>🏫</span> Minhas Classes</Link>
+          <Link to="/dashboard/disciplinas" className="nav-item" onClick={() => setMenuAberto(false)}><span>📚</span> Minhas Disciplinas</Link>
+          <Link to="/dashboard/aulas-vivo-prof" className="nav-item" onClick={() => setMenuAberto(false)}><span>📹</span> Aulas ao Vivo</Link>
+          
+          {/* NOVO: Link de Mensagens com Badge */}
+          <Link to="/dashboard/mensagens" className="nav-item" onClick={() => setMenuAberto(false)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span><span>💬</span> Mensagens</span>
+            {naoLidas > 0 && (
+              <span style={{ background: '#ef4444', color: 'white', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '10px', fontWeight: 'bold' }}>
+                {naoLidas}
+              </span>
+            )}
+          </Link>
+          
+          <Link to="/dashboard/configuracoes" className="nav-item" onClick={() => setMenuAberto(false)}><span>⚙️</span> Configurações</Link>
+          <Link to="/sobre" className="nav-item" onClick={() => setMenuAberto(false)}><span>ℹ️</span> Sobre</Link>
         </nav>
         <button onClick={handleLogout} className="btn-logout">Terminar Sessão</button>
       </aside>
@@ -114,8 +140,11 @@ function DashboardProfessor() {
       <main className="dashboard-content">
         <header className="dashboard-header">
           <div className="header-left">
-            <h1>Bem-vindo ao Painel do Professor</h1>
-            <p>Aqui está o resumo dos teus estudantes.</p>
+            <button className="mobile-menu-btn" onClick={() => setMenuAberto(!menuAberto)}>☰</button>
+            <div>
+              <h1>Bem-vindo ao Painel do Professor</h1>
+              <p>Aqui está o resumo dos teus estudantes.</p>
+            </div>
           </div>
         </header>
 
