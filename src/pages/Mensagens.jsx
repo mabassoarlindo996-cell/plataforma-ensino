@@ -14,6 +14,7 @@ function Mensagens() {
   const [alunos, setAlunos] = useState([])
   const [alunoSelecionado, setAlunoSelecionado] = useState(null)
   const [aEnviar, setAEnviar] = useState(false)
+  const [naoLidasPorAluno, setNaoLidasPorAluno] = useState({}) // NOVO: Contador por aluno
   const chatEndRef = useRef(null)
 
   useEffect(() => {
@@ -30,8 +31,23 @@ function Mensagens() {
         }
 
         if (profile?.role === 'professor') {
+          // Vai buscar os alunos
           const { data: alunosData } = await supabase.from('profiles').select('id, full_name').eq('role', 'estudante').eq('status', 'aprovado')
           setAlunos(alunosData || [])
+
+          // Vai buscar as mensagens não lidas agrupadas por remetente
+          const { data: naoLidas } = await supabase
+            .from('mensagens')
+            .select('remetente_id')
+            .eq('destinatario_id', user.id)
+            .eq('lida', false)
+          
+          // Conta quantas mensagens não lidas cada aluno tem
+          const contagem = {}
+          naoLidas?.forEach(msg => {
+            contagem[msg.remetente_id] = (contagem[msg.remetente_id] || 0) + 1
+          })
+          setNaoLidasPorAluno(contagem)
         }
       }
       setLoading(false)
@@ -56,13 +72,31 @@ function Mensagens() {
     setMensagens(data || [])
     setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
 
-    // MARCAR COMO LIDA: Se for o destinatário, marca as mensagens como lidas
-    const idsNaoLidas = (data || [])
-      .filter(m => m.destinatario_id === user.id && m.lida === false)
-      .map(m => m.id)
-    
-    if (idsNaoLidas.length > 0) {
-      await supabase.from('mensagens').update({ lida: true }).in('id', idsNaoLidas)
+    // Se for professor, marca as mensagens do aluno selecionado como lidas
+    if (role === 'professor' && alunoSelecionado) {
+      const idsNaoLidas = (data || [])
+        .filter(m => m.remetente_id === alunoSelecionado && m.lida === false)
+        .map(m => m.id)
+      
+      if (idsNaoLidas.length > 0) {
+        await supabase.from('mensagens').update({ lida: true }).in('id', idsNaoLidas)
+        
+        // Atualiza o badge na lista de alunos
+        setNaoLidasPorAluno(prev => {
+          const novo = { ...prev }
+          delete novo[alunoSelecionado]
+          return novo
+        })
+      }
+    } else if (role === 'estudante') {
+      // Aluno marca as mensagens do professor como lidas
+      const idsNaoLidas = (data || [])
+        .filter(m => m.destinatario_id === user.id && m.lida === false)
+        .map(m => m.id)
+      
+      if (idsNaoLidas.length > 0) {
+        await supabase.from('mensagens').update({ lida: true }).in('id', idsNaoLidas)
+      }
     }
   }
 
@@ -119,23 +153,50 @@ function Mensagens() {
 
         <div style={{ display: 'flex', gap: '1.5rem', height: 'calc(100vh - 150px)' }}>
           {role === 'professor' && (
-            <div style={{ width: '250px', background: 'white', borderRadius: '12px', padding: '1rem', overflowY: 'auto' }}>
+            <div style={{ width: '280px', background: 'white', borderRadius: '12px', padding: '1rem', overflowY: 'auto' }}>
               <h3 style={{ color: '#0b1c36', marginBottom: '1rem', fontSize: '1rem' }}>Alunos</h3>
               <ul style={{ listStyle: 'none', padding: 0 }}>
-                {alunos.map(a => (
-                  <li key={a.id}>
-                    <button onClick={() => setAlunoSelecionado(a.id)} style={{ width: '100%', textAlign: 'left', padding: '10px', borderRadius: '8px', border: 'none', background: alunoSelecionado === a.id ? '#eff6ff' : 'transparent', color: alunoSelecionado === a.id ? '#2563eb' : '#0b1c36', fontWeight: 'bold', cursor: 'pointer', marginBottom: '5px' }}>
-                      {a.full_name}
-                    </button>
-                  </li>
-                ))}
+                {alunos.map(a => {
+                  const temNaoLidas = naoLidasPorAluno[a.id] > 0;
+                  return (
+                    <li key={a.id}>
+                      <button 
+                        onClick={() => setAlunoSelecionado(a.id)} 
+                        style={{ 
+                          width: '100%', 
+                          textAlign: 'left', 
+                          padding: '10px', 
+                          borderRadius: '8px', 
+                          border: 'none', 
+                          background: alunoSelecionado === a.id ? '#eff6ff' : 'transparent', 
+                          color: alunoSelecionado === a.id ? '#2563eb' : '#0b1c36', 
+                          fontWeight: 'bold', 
+                          cursor: 'pointer', 
+                          marginBottom: '5px',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center'
+                        }}
+                      >
+                        <span>{a.full_name}</span>
+                        {temNaoLidas && (
+                          <span style={{ background: '#ef4444', color: 'white', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '10px', fontWeight: 'bold' }}>
+                            {naoLidasPorAluno[a.id]}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           )}
 
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'white', borderRadius: '12px', overflow: 'hidden' }}>
             {role === 'professor' && !alunoSelecionado ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: '#64748b' }}>← Seleciona um aluno</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: '#64748b' }}>
+                ← Seleciona um aluno para ver a conversa
+              </div>
             ) : (
               <>
                 <div style={{ flex: 1, padding: '1.5rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
