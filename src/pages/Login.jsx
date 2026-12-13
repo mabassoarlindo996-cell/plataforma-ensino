@@ -1,66 +1,65 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { supabase } from "../services/supabaseClient";
-import "./Login.css";
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { supabase } from '../services/supabaseClient'
+import './Login.css'
 
 function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const navigate = useNavigate();
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  
+  const navigate = useNavigate()
 
   const handleEmailKeyDown = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      document.getElementById("password-input").focus();
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      document.getElementById('password-input').focus()
     }
-  };
+  }
 
   const handleLogin = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
 
-    const { data: authData, error: authError } =
-      await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
-      });
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email: email,
+      password: password,
+    })
 
     if (authError) {
-      setError("Erro: Email ou palavra-passe incorretos.");
-      setLoading(false);
-      return;
+      setError('Erro: Email ou palavra-passe incorretos.')
+      setLoading(false)
+      return
     }
 
     const { data: profileData, error: profileError } = await supabase
-      .from("profiles")
-      .select("role, status")
-      .eq("id", authData.user.id)
-      .single();
+      .from('profiles')
+      .select('role, status')
+      .eq('id', authData.user.id)
+      .single()
 
     if (profileError) {
-      setError("Erro ao carregar perfil.");
-      setLoading(false);
-      return;
+      setError('Erro ao carregar perfil.')
+      setLoading(false)
+      return
     }
 
-    if (profileData.role === "professor") {
-      setEmail("");
-      setPassword("");
-      navigate("/dashboard");
-    } else if (profileData.status === "aprovado") {
-      setEmail("");
-      setPassword("");
-      navigate("/dashboard-estudante");
+    if (profileData.role === 'professor') {
+      setEmail('')
+      setPassword('')
+      navigate('/dashboard')
+    } else if (profileData.status === 'aprovado') {
+      setEmail('')
+      setPassword('')
+      navigate('/dashboard-estudante')
     } else {
-      setError("A tua conta está pendente. Aguarda a aprovação do professor.");
-      setLoading(false);
-      await supabase.auth.signOut();
+      setError('A tua conta está pendente. Aguarda a aprovação do professor.')
+      setLoading(false)
+      await supabase.auth.signOut() 
     }
-  };
+  }
 
   return (
     <div className="login-wrapper">
@@ -74,9 +73,7 @@ function Login() {
           <div className="landscape"></div>
         </div>
         <div className="quote-box">
-          <h2>
-            "Cada novo dia é uma nova oportunidade para aprender e crescer."
-          </h2>
+          <h2>"Cada novo dia é uma nova oportunidade para aprender e crescer."</h2>
           <p>Construindo conhecimento, iluminando futuros.</p>
         </div>
       </div>
@@ -91,28 +88,14 @@ function Login() {
           <h2>Bem-vindo ao Nascer do Sol</h2>
           <p className="subtitle">Entre na sua sala de aprendizagem.</p>
 
-          <form
-            className="login-form"
-            onSubmit={handleLogin}
-            autoComplete="off"
-          >
-            {error && (
-              <div
-                style={{
-                  color: "red",
-                  textAlign: "center",
-                  fontSize: "0.9rem",
-                }}
-              >
-                {error}
-              </div>
-            )}
+          <form className="login-form" onSubmit={handleLogin} autoComplete="off">
+            {error && <div style={{color: 'red', textAlign: 'center', fontSize: '0.9rem'}}>{error}</div>}
 
             <div className="input-field">
               <span className="input-icon">👤</span>
-              <input
-                type="email"
-                placeholder="E-mail"
+              <input 
+                type="email" 
+                placeholder="E-mail" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onKeyDown={handleEmailKeyDown}
@@ -123,10 +106,10 @@ function Login() {
 
             <div className="input-field">
               <span className="input-icon">🔒</span>
-              <input
+              <input 
                 id="password-input"
-                type="password"
-                placeholder="Palavra-passe"
+                type="password" 
+                placeholder="Palavra-passe" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
@@ -138,32 +121,30 @@ function Login() {
               <label className="remember-me">
                 <input type="checkbox" /> Manter sessão iniciada
               </label>
-              {/* LINK PARA RECUPERAR SENHA */}
-              <Link to="/recuperar-senha" className="forgot-password">
-                Recuperar a palavra-passe
-              </Link>
+              <Link to="/recuperar-senha" className="forgot-password">Recuperar a palavra-passe</Link>
             </div>
 
             <button type="submit" className="btn-entrar" disabled={loading}>
-              {loading ? "A entrar..." : "Entrar na plataforma"}
+              {loading ? 'A entrar...' : 'Entrar na plataforma'}
             </button>
           </form>
 
           <div className="voltar-link">
             <Link to="/">← Voltar para o início</Link>
-            <br />
-            <br />
-            <Link
-              to="/registo"
-              style={{ fontWeight: "bold", color: "#0b1c36" }}
-            >
+            <br /><br />
+            <Link to="/registo" style={{ fontWeight: 'bold', color: '#0b1c36' }}>
               Ainda não tens conta? Regista-te aqui.
+            </Link>
+            <br /><br />
+            {/* NOVO LINK: Confirmar Pagamento */}
+            <Link to="/confirmar-pagamento" style={{ fontWeight: 'bold', color: '#f59e0b' }}>
+              Já pagaste? Envia o comprovativo aqui.
             </Link>
           </div>
         </div>
       </div>
     </div>
-  );
+  )
 }
 
-export default Login;
+export default Login

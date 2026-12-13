@@ -26,26 +26,29 @@ function DisciplinasProfessor() {
   }
 
   const fetchDados = async () => {
-    // Vai buscar todas as classes
-    const { data: classesData } = await supabase.from('classes').select('*')
+    const { data: { user } } = await supabase.auth.getUser()
+    
+    // 1. Ir buscar as classes do professor
+    const { data: classesData } = await supabase
+      .from('classes')
+      .select('*')
+      .eq('professor_id', user.id)
     setClasses(classesData || [])
 
-    // Vai buscar as disciplinas
+    // 2. Ir buscar as disciplinas
     let query = supabase
       .from('disciplinas')
       .select('*, classes(nome)')
+      .eq('professor_id', user.id)
       .order('created_at', { ascending: false })
 
-    // Aplica os filtros
     if (classeId) {
-      query = query.eq('classe_id', classeId) // Filtro por classe específica
+      query = query.eq('classe_id', classeId)
     } else if (mostrarSemClasse) {
-      query = query.is('classe_id', null) // Filtro por disciplinas sem classe
+      query = query.is('classe_id', null)
     }
-    // Se não há classe nem "mostrar sem classe", mostra TODAS as disciplinas
 
-    const { data: discData, error } = await query
-    if (error) console.error(error)
+    const { data: discData } = await query
     setDisciplinas(discData || [])
     setLoading(false)
   }
@@ -148,6 +151,7 @@ function DisciplinasProfessor() {
           <Link to="/dashboard/aulas-vivo-prof" className="nav-item"><span>📹</span> Aulas ao Vivo</Link>
           <Link to="/dashboard/mensagens" className="nav-item"><span>💬</span> Mensagens</Link>
           <Link to="/dashboard/configuracoes" className="nav-item"><span>⚙️</span> Configurações</Link>
+          <Link to="/sobre" className="nav-item"><span>ℹ️</span> Sobre</Link>
         </nav>
         <button onClick={handleLogout} className="btn-logout">Terminar Sessão</button>
       </aside>
@@ -206,13 +210,11 @@ function DisciplinasProfessor() {
         )}
 
         <div className="section-card">
-          <h2>
-            {mostrarSemClasse ? 'Disciplinas Antigas (Sem Classe)' : classeId ? 'Disciplinas da Classe' : 'Todas as Disciplinas'}
-          </h2>
+          <h2>{mostrarSemClasse ? 'Disciplinas Antigas (Sem Classe)' : 'Lista de Disciplinas'}</h2>
           {loading ? (
             <p className="empty-state">A carregar...</p>
           ) : disciplinas.length === 0 ? (
-            <p className="empty-state">Nenhuma disciplina encontrada.</p>
+            <p className="empty-state">Ainda não há disciplinas aqui.</p>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
               {disciplinas.map(disc => (
@@ -239,6 +241,11 @@ function DisciplinasProfessor() {
                       </button>
                     </div>
                   )}
+
+                  {/* NOVO BOTÃO: Gerir Temas */}
+                  <button onClick={() => navigate(`/dashboard/temas/${disc.id}`)} style={{ background: '#f1f5f9', color: '#0b1c36', border: 'none', padding: '0.6rem 1rem', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', width: '100%', marginBottom: '10px' }}>
+                    Gerir Temas
+                  </button>
                   
                   <button onClick={() => navigate(`/dashboard/aulas/${disc.id}`)} style={{ background: '#0b1c36', color: 'white', border: 'none', padding: '0.6rem 1rem', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', width: '100%' }}>
                     Gerir Aulas

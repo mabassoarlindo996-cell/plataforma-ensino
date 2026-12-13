@@ -1,60 +1,62 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { supabase } from "../services/supabaseClient";
-import "./Login.css";
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { supabase } from '../services/supabaseClient'
+import './Login.css'
 
 function Registo() {
-  const [nome, setNome] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(false);
-
-  const navigate = useNavigate();
+  const [nome, setNome] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
+  const [success, setSuccess] = useState(false)
+  
+  const navigate = useNavigate()
 
   const handleRegisto = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
+    e.preventDefault()
+    setLoading(true)
+    setError(null)
 
     // 1. Criar a conta na autenticação do Supabase
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: email,
       password: password,
-    });
+    })
 
     if (authError) {
-      setError(authError.message);
-      setLoading(false);
-      return;
+      setError(authError.message)
+      setLoading(false)
+      return
     }
 
     // 2. Guardar os dados na tabela 'profiles'
     if (authData.user) {
-      const { error: profileError } = await supabase.from("profiles").insert([
-        {
-          id: authData.user.id,
-          full_name: nome,
-          role: "estudante",
-          status: "pendente",
-        },
-      ]);
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .insert([
+          {
+            id: authData.user.id,
+            full_name: nome,
+            role: 'estudante', 
+            status: 'pendente' 
+          }
+        ])
 
       if (profileError) {
-        setError("Erro ao guardar perfil: " + profileError.message);
-        setLoading(false);
-        return;
+        setError("Erro ao guardar perfil: " + profileError.message)
+        setLoading(false)
+        return
       }
     }
 
-    setSuccess(true);
+    setSuccess(true)
     setTimeout(() => {
-      navigate("/login");
-    }, 3000);
-
-    setLoading(false);
-  };
+      navigate('/confirmar-pagamento') // <-- REDIRECIONA PARA A PÁGINA DE PAGAMENTO
+    }, 3000)
+    
+    setLoading(false)
+  }
 
   return (
     <div className="login-wrapper">
@@ -79,69 +81,53 @@ function Registo() {
           <p className="subtitle">Preenche os dados para te juntares a nós.</p>
 
           {success ? (
-            <div
-              style={{ textAlign: "center", color: "green", padding: "2rem" }}
-            >
+            <div style={{ textAlign: 'center', color: 'green', padding: '2rem' }}>
               <h3>Conta criada com sucesso! 🎉</h3>
-              <p>A redirecionar para o login...</p>
+              <p>A redirecionar para a página de pagamento...</p>
             </div>
           ) : (
-            <form
-              className="login-form"
-              onSubmit={handleRegisto}
-              autoComplete="off"
-            >
-              {error && (
-                <div
-                  style={{
-                    color: "red",
-                    textAlign: "center",
-                    fontSize: "0.9rem",
-                  }}
-                >
-                  {error}
-                </div>
-              )}
+            <form className="login-form" onSubmit={handleRegisto} autoComplete="off">
+              {error && <div style={{ color: 'red', textAlign: 'center', fontSize: '0.9rem' }}>{error}</div>}
 
               <div className="input-field">
                 <span className="input-icon">👤</span>
-                <input
-                  type="text"
-                  placeholder="Nome completo"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
+                <input 
+                  type="text" 
+                  placeholder="Nome completo" 
+                  value={nome} 
+                  onChange={(e) => setNome(e.target.value)} 
                   autoComplete="off"
-                  required
+                  required 
                 />
               </div>
 
               <div className="input-field">
                 <span className="input-icon">✉️</span>
-                <input
-                  type="email"
-                  placeholder="E-mail"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                <input 
+                  type="email" 
+                  placeholder="E-mail" 
+                  value={email} 
+                  onChange={(e) => setEmail(e.target.value)} 
                   autoComplete="off"
-                  required
+                  required 
                 />
               </div>
 
               <div className="input-field">
                 <span className="input-icon">🔒</span>
-                <input
-                  type="password"
-                  placeholder="Palavra-passe (mín. 6 caracteres)"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                <input 
+                  type="password" 
+                  placeholder="Palavra-passe (mín. 6 caracteres)" 
+                  value={password} 
+                  onChange={(e) => setPassword(e.target.value)} 
                   autoComplete="new-password"
-                  required
+                  required 
                   minLength={6}
                 />
               </div>
 
               <button type="submit" className="btn-entrar" disabled={loading}>
-                {loading ? "A criar conta..." : "Registar"}
+                {loading ? 'A criar conta...' : 'Registar'}
               </button>
             </form>
           )}
@@ -152,7 +138,7 @@ function Registo() {
         </div>
       </div>
     </div>
-  );
+  )
 }
 
-export default Registo;
+export default Registo
