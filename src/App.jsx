@@ -1,17 +1,11 @@
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-// Componentes da Página Inicial
-import Header from "./components/Header";
-import Hero from "./components/Hero";
-import Footer from "./components/Footer";
-
 // Páginas de Autenticação
 import Login from "./pages/Login";
 import Registo from "./pages/Registo";
 import RecuperarSenha from "./pages/RecuperarSenha";
 import AlterarSenha from "./pages/AlterarSenha";
-import Sobre from "./pages/Sobre";
 import ConfirmarPagamento from "./pages/ConfirmarPagamento";
 
 // Páginas do Professor
@@ -39,15 +33,14 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* ===== PÁGINA INICIAL ===== */}
-        <Route path="/" element={<div className="app"><Header /><Hero /><Footer /></div>} />
+        {/* ===== PÁGINA INICIAL (agora é o Login) ===== */}
+        <Route path="/" element={<Login />} />
 
         {/* ===== AUTENTICAÇÃO ===== */}
         <Route path="/login" element={<Login />} />
         <Route path="/registo" element={<Registo />} />
         <Route path="/recuperar-senha" element={<RecuperarSenha />} />
         <Route path="/alterar-senha" element={<AlterarSenha />} />
-        <Route path="/sobre" element={<Sobre />} />
         <Route path="/confirmar-pagamento" element={<ConfirmarPagamento />} />
 
         {/* ===== ROTAS DO PROFESSOR ===== */}

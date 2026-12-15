@@ -91,7 +91,6 @@ function DashboardEstudante() {
             )}
           </Link>
           <Link to="/dashboard-estudante/configuracoes" className="nav-item"><span>⚙️</span> Configurações</Link>
-          <Link to="/sobre" className="nav-item"><span>ℹ️</span> Sobre</Link>
         </nav>
         <button onClick={handleLogout} className="btn-logout"><span>🚪</span> Terminar Sessão</button>
       </aside>
@@ -112,13 +111,13 @@ function DashboardEstudante() {
           {aulasAoVivo.length === 0 ? <p style={{color: '#64748b'}}>Ainda não há aulas ao vivo agendadas.</p> : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {aulasAoVivo.map(aula => (
-                <div key={aula.id} style={{ background: 'transparent', border: '1px solid #334155', borderRadius: '12px', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div key={aula.id} style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div>
-                    <span style={{ fontSize: '0.8rem', background: '#334155', color: '#cbd5e1', padding: '4px 8px', borderRadius: '4px', fontWeight: 'bold' }}>{aula.disciplinas?.nome}</span>
-                    <h3 style={{ color: '#f8fafc', marginTop: '10px' }}>{aula.titulo}</h3>
-                    <p style={{ color: '#94a3b8', fontSize: '0.9rem' }}>📅 {new Date(aula.data_hora).toLocaleString('pt-PT')}</p>
+                    <span style={{ fontSize: '0.8rem', background: '#eff6ff', color: '#2563eb', padding: '4px 8px', borderRadius: '4px', fontWeight: 'bold' }}>{aula.disciplinas?.nome}</span>
+                    <h3 style={{ color: '#0b1c36', marginTop: '10px' }}>{aula.titulo}</h3>
+                    <p style={{ color: '#64748b', fontSize: '0.9rem' }}>📅 {new Date(aula.data_hora).toLocaleString('pt-PT')}</p>
                   </div>
-                  <a href={aula.link_reuniao} target="_blank" rel="noreferrer" style={{ background: '#f59e0b', color: '#0b1c36', padding: '10px 20px', borderRadius: '8px', textDecoration: 'none', fontWeight: 'bold', textAlign: 'center' }}>▶ Entrar na Aula</a>
+                  <a href={aula.link_reuniao} target="_blank" rel="noreferrer" style={{ background: '#0b1c36', color: 'white', padding: '10px 20px', borderRadius: '8px', textDecoration: 'none', fontWeight: 'bold', textAlign: 'center' }}>▶ Entrar na Aula</a>
                 </div>
               ))}
             </div>
@@ -130,21 +129,21 @@ function DashboardEstudante() {
           {loading ? <p style={{color: '#64748b'}}>A carregar aulas...</p> : aulas.length === 0 ? <p style={{color: '#64748b'}}>Ainda não há aulas publicadas para as tuas classes.</p> : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               {aulas.map(aula => (
-                <div key={aula.id} style={{ background: 'transparent', border: '1px solid #334155', borderRadius: '12px', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div key={aula.id} style={{ background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div>
-                    <span style={{ fontSize: '0.8rem', background: '#334155', padding: '4px 8px', borderRadius: '4px', color: '#cbd5e1', fontWeight: 'bold' }}>{aula.disciplinas?.nome}</span>
-                    <h3 style={{ color: '#f8fafc', marginTop: '10px' }}>{aula.titulo}</h3>
-                    <p style={{ color: '#94a3b8', fontSize: '0.9rem', marginTop: '5px' }}>{aula.descricao}</p>
+                    <span style={{ fontSize: '0.8rem', background: '#f1f5f9', padding: '4px 8px', borderRadius: '4px', color: '#64748b', fontWeight: 'bold' }}>{aula.disciplinas?.nome}</span>
+                    <h3 style={{ color: '#0b1c36', marginTop: '10px' }}>{aula.titulo}</h3>
+                    <p style={{ color: '#64748b', fontSize: '0.9rem', marginTop: '5px' }}>{aula.descricao}</p>
                   </div>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {aula.video_url && (
                       <>
-                        <a href={aula.video_url} target="_blank" rel="noreferrer" style={{ background: '#f59e0b', color: '#0b1c36', padding: '10px 15px', borderRadius: '8px', textDecoration: 'none', fontWeight: 'bold', flex: 1, textAlign: 'center' }}>▶ Assistir</a>
-                        <button onClick={() => forcarDownload(aula.video_url, `Video-${aula.titulo}.mp4`)} style={{ background: '#334155', color: '#cbd5e1', padding: '10px 15px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 'bold', flex: 1 }}>⬇️ Baixar Vídeo</button>
+                        <a href={aula.video_url} target="_blank" rel="noreferrer" style={{ background: '#0b1c36', color: 'white', padding: '10px 15px', borderRadius: '8px', textDecoration: 'none', fontWeight: 'bold', flex: 1, textAlign: 'center' }}>▶ Assistir</a>
+                        <button onClick={() => forcarDownload(aula.video_url, `Video-${aula.titulo}.mp4`)} style={{ background: '#eff6ff', color: '#3b82f6', padding: '10px 15px', borderRadius: '8px', border: '1px solid #bfdbfe', cursor: 'pointer', fontWeight: 'bold', flex: 1 }}>⬇️ Baixar Vídeo</button>
                       </>
                     )}
                     {aula.material_url && (
-                      <button onClick={() => forcarDownload(aula.material_url, `Ficha-${aula.titulo}.pdf`)} style={{ background: '#334155', color: '#cbd5e1', padding: '10px 15px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 'bold', flex: 1 }}>📄 Baixar Ficha</button>
+                      <button onClick={() => forcarDownload(aula.material_url, `Ficha-${aula.titulo}.pdf`)} style={{ background: '#fef2f2', color: '#ef4444', padding: '10px 15px', borderRadius: '8px', border: '1px solid #fecaca', cursor: 'pointer', fontWeight: 'bold', flex: 1 }}>📄 Baixar Ficha</button>
                     )}
                   </div>
                 </div>

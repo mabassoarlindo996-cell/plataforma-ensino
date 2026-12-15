@@ -9,7 +9,7 @@ function DashboardProfessor() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [menuAberto, setMenuAberto] = useState(false);
-  const [naoLidas, setNaoLidas] = useState(0); // Contador de mensagens não lidas
+  const [naoLidas, setNaoLidas] = useState(0);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -19,7 +19,6 @@ function DashboardProfessor() {
   const fetchDados = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     
-    // 1. Estudantes
     const { data: studentsData, error: studentsError } = await supabase
       .from("profiles")
       .select("*")
@@ -28,7 +27,6 @@ function DashboardProfessor() {
     if (studentsError) setError(studentsError.message);
     else setStudents(studentsData || []);
 
-    // 2. Contar mensagens não lidas (CORRIGIDO: apenas as não lidas)
     if (user) {
       const { count } = await supabase
         .from('mensagens')
@@ -48,22 +46,14 @@ function DashboardProfessor() {
 
   const approveStudent = async (id) => {
     setError(null);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ status: "aprovado" })
-      .eq("id", id);
-
+    const { error } = await supabase.from("profiles").update({ status: "aprovado" }).eq("id", id);
     if (error) setError("Erro ao aprovar: " + error.message);
     else fetchDados();
   };
 
   const rejectStudent = async (id) => {
     setError(null);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ status: "rejeitado" })
-      .eq("id", id);
-
+    const { error } = await supabase.from("profiles").update({ status: "rejeitado" }).eq("id", id);
     if (error) setError("Erro ao rejeitar: " + error.message);
     else fetchDados();
   };
@@ -72,10 +62,7 @@ function DashboardProfessor() {
     const confirmar = window.confirm("Tens a certeza que queres desativar este aluno?");
     if (confirmar) {
       setError(null);
-      const { error } = await supabase
-        .from("profiles")
-        .update({ status: "inativo" })
-        .eq("id", id);
+      const { error } = await supabase.from("profiles").update({ status: "inativo" }).eq("id", id);
       if (error) setError("Erro ao desativar: " + error.message);
       else fetchDados();
     }
@@ -83,10 +70,7 @@ function DashboardProfessor() {
 
   const ativarAluno = async (id) => {
     setError(null);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ status: "aprovado" })
-      .eq("id", id);
+    const { error } = await supabase.from("profiles").update({ status: "aprovado" }).eq("id", id);
     if (error) setError("Erro ao ativar: " + error.message);
     else fetchDados();
   };
@@ -120,19 +104,13 @@ function DashboardProfessor() {
           <Link to="/dashboard/classes" className="nav-item" onClick={() => setMenuAberto(false)}><span>🏫</span> Minhas Classes</Link>
           <Link to="/dashboard/disciplinas" className="nav-item" onClick={() => setMenuAberto(false)}><span>📚</span> Minhas Disciplinas</Link>
           <Link to="/dashboard/aulas-vivo-prof" className="nav-item" onClick={() => setMenuAberto(false)}><span>📹</span> Aulas ao Vivo</Link>
-          
-          {/* BADGE DE MENSAGENS CORRIGIDO */}
           <Link to="/dashboard/mensagens" className="nav-item" onClick={() => setMenuAberto(false)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span><span>💬</span> Mensagens</span>
             {naoLidas > 0 && (
-              <span style={{ background: '#ef4444', color: 'white', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '10px', fontWeight: 'bold' }}>
-                {naoLidas}
-              </span>
+              <span style={{ background: '#ef4444', color: 'white', fontSize: '0.7rem', padding: '2px 6px', borderRadius: '10px', fontWeight: 'bold' }}>{naoLidas}</span>
             )}
           </Link>
-          
           <Link to="/dashboard/configuracoes" className="nav-item" onClick={() => setMenuAberto(false)}><span>⚙️</span> Configurações</Link>
-          <Link to="/sobre" className="nav-item" onClick={() => setMenuAberto(false)}><span>ℹ️</span> Sobre</Link>
         </nav>
         <button onClick={handleLogout} className="btn-logout">Terminar Sessão</button>
       </aside>

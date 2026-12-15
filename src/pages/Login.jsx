@@ -130,10 +130,6 @@ function Login() {
           </form>
 
           <div className="voltar-link">
-            <Link to="/" style={{ fontWeight: 'bold' }}>
-              ← Voltar para o início
-            </Link>
-            <br /><br />
             <span className="texto-registo">Ainda não tens conta? </span>
             <Link to="/registo" className="link-registo">
               Regista-te aqui.
