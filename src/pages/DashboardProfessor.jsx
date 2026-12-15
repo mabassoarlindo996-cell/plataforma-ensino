@@ -104,6 +104,7 @@ function DashboardProfessor() {
           <Link to="/dashboard/classes" className="nav-item" onClick={() => setMenuAberto(false)}><span>🏫</span> Minhas Classes</Link>
           <Link to="/dashboard/disciplinas" className="nav-item" onClick={() => setMenuAberto(false)}><span>📚</span> Minhas Disciplinas</Link>
           <Link to="/dashboard/aulas-vivo-prof" className="nav-item" onClick={() => setMenuAberto(false)}><span>📹</span> Aulas ao Vivo</Link>
+          <Link to="/dashboard/biblioteca" className="nav-item" onClick={() => setMenuAberto(false)}><span>📖</span> Biblioteca</Link>
           <Link to="/dashboard/mensagens" className="nav-item" onClick={() => setMenuAberto(false)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span><span>💬</span> Mensagens</span>
             {naoLidas > 0 && (

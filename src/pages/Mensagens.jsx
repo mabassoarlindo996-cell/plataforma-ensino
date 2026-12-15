@@ -14,7 +14,8 @@ function Mensagens() {
   const [alunos, setAlunos] = useState([])
   const [alunoSelecionado, setAlunoSelecionado] = useState(null)
   const [aEnviar, setAEnviar] = useState(false)
-  const [naoLidasPorAluno, setNaoLidasPorAluno] = useState({}) // NOVO: Contador por aluno
+  const [naoLidasPorAluno, setNaoLidasPorAluno] = useState({})
+  const [mostrarLista, setMostrarLista] = useState(true) // Controla a lista no telemóvel
   const chatEndRef = useRef(null)
 
   useEffect(() => {
@@ -28,21 +29,20 @@ function Mensagens() {
         if (profile?.role === 'estudante') {
           const { data: prof } = await supabase.from('profiles').select('id').eq('role', 'professor').limit(1).single()
           if (prof) setProfessorId(prof.id)
+          setMostrarLista(false) // Aluno não vê lista
         }
 
         if (profile?.role === 'professor') {
-          // Vai buscar os alunos
           const { data: alunosData } = await supabase.from('profiles').select('id, full_name').eq('role', 'estudante').eq('status', 'aprovado')
           setAlunos(alunosData || [])
+          setMostrarLista(true)
 
-          // Vai buscar as mensagens não lidas agrupadas por remetente
           const { data: naoLidas } = await supabase
             .from('mensagens')
             .select('remetente_id')
             .eq('destinatario_id', user.id)
             .eq('lida', false)
           
-          // Conta quantas mensagens não lidas cada aluno tem
           const contagem = {}
           naoLidas?.forEach(msg => {
             contagem[msg.remetente_id] = (contagem[msg.remetente_id] || 0) + 1
@@ -72,7 +72,6 @@ function Mensagens() {
     setMensagens(data || [])
     setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
 
-    // Se for professor, marca as mensagens do aluno selecionado como lidas
     if (role === 'professor' && alunoSelecionado) {
       const idsNaoLidas = (data || [])
         .filter(m => m.remetente_id === alunoSelecionado && m.lida === false)
@@ -80,8 +79,6 @@ function Mensagens() {
       
       if (idsNaoLidas.length > 0) {
         await supabase.from('mensagens').update({ lida: true }).in('id', idsNaoLidas)
-        
-        // Atualiza o badge na lista de alunos
         setNaoLidasPorAluno(prev => {
           const novo = { ...prev }
           delete novo[alunoSelecionado]
@@ -89,7 +86,6 @@ function Mensagens() {
         })
       }
     } else if (role === 'estudante') {
-      // Aluno marca as mensagens do professor como lidas
       const idsNaoLidas = (data || [])
         .filter(m => m.destinatario_id === user.id && m.lida === false)
         .map(m => m.id)
@@ -111,10 +107,7 @@ function Mensagens() {
     if (!texto.trim()) return
 
     const destinatario = role === 'estudante' ? professorId : alunoSelecionado
-    if (!destinatario) {
-      alert("Seleciona um aluno primeiro.")
-      return
-    }
+    if (!destinatario) return
 
     setAEnviar(true)
     const { error } = await supabase.from('mensagens').insert([{ remetente_id: user.id, destinatario_id: destinatario, mensagem: texto }])
@@ -124,6 +117,16 @@ function Mensagens() {
       fetchMensagens()
     }
     setAEnviar(false)
+  }
+
+  const selecionarAluno = (id) => {
+    setAlunoSelecionado(id)
+    setMostrarLista(false) // Fecha a lista no telemóvel
+  }
+
+  const voltarLista = () => {
+    setMostrarLista(true)
+    setAlunoSelecionado(null)
   }
 
   const handleLogout = async () => {
@@ -151,9 +154,10 @@ function Mensagens() {
           <div className="header-left"><h1>Mensagens</h1><p>Envia as tuas dúvidas ou recebe exercícios.</p></div>
         </header>
 
-        <div style={{ display: 'flex', gap: '1.5rem', height: 'calc(100vh - 150px)' }}>
+        <div className="chat-container">
+          {/* LISTA DE ALUNOS (Professor) - Escondida no mobile quando há conversa */}
           {role === 'professor' && (
-            <div style={{ width: '280px', background: 'white', borderRadius: '12px', padding: '1rem', overflowY: 'auto' }}>
+            <div className={`chat-alunos ${!mostrarLista ? 'mobile-hidden' : ''}`}>
               <h3 style={{ color: '#0b1c36', marginBottom: '1rem', fontSize: '1rem' }}>Alunos</h3>
               <ul style={{ listStyle: 'none', padding: 0 }}>
                 {alunos.map(a => {
@@ -161,22 +165,8 @@ function Mensagens() {
                   return (
                     <li key={a.id}>
                       <button 
-                        onClick={() => setAlunoSelecionado(a.id)} 
-                        style={{ 
-                          width: '100%', 
-                          textAlign: 'left', 
-                          padding: '10px', 
-                          borderRadius: '8px', 
-                          border: 'none', 
-                          background: alunoSelecionado === a.id ? '#eff6ff' : 'transparent', 
-                          color: alunoSelecionado === a.id ? '#2563eb' : '#0b1c36', 
-                          fontWeight: 'bold', 
-                          cursor: 'pointer', 
-                          marginBottom: '5px',
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center'
-                        }}
+                        onClick={() => selecionarAluno(a.id)} 
+                        className={`aluno-item ${alunoSelecionado === a.id ? 'selected' : ''}`}
                       >
                         <span>{a.full_name}</span>
                         {temNaoLidas && (
@@ -192,20 +182,30 @@ function Mensagens() {
             </div>
           )}
 
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: 'white', borderRadius: '12px', overflow: 'hidden' }}>
+          {/* ÁREA DO CHAT - Escondida no mobile se estiver a ver a lista */}
+          <div className={`chat-area ${role === 'professor' && mostrarLista ? 'mobile-hidden' : ''}`}>
             {role === 'professor' && !alunoSelecionado ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: '#64748b' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: '#64748b', padding: '2rem' }}>
                 ← Seleciona um aluno para ver a conversa
               </div>
             ) : (
               <>
-                <div style={{ flex: 1, padding: '1.5rem', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                {role === 'professor' && (
+                  <div className="chat-header-mobile">
+                    <button onClick={voltarLista} className="btn-voltar-lista">← Voltar à lista</button>
+                    <span style={{ fontWeight: 'bold', color: '#0b1c36' }}>
+                      {alunos.find(a => a.id === alunoSelecionado)?.full_name || 'Conversa'}
+                    </span>
+                  </div>
+                )}
+
+                <div className="chat-mensagens">
                   {mensagens.map(msg => (
                     <div key={msg.id} style={{ display: 'flex', justifyContent: msg.remetente_id === user.id ? 'flex-end' : 'flex-start' }}>
-                      <div style={{ background: msg.remetente_id === user.id ? '#0b1c36' : '#f1f5f9', color: msg.remetente_id === user.id ? 'white' : '#0b1c36', padding: '10px 15px', borderRadius: '12px', maxWidth: '70%' }}>
-                        <p style={{ margin: 0 }}>{msg.mensagem}</p>
+                      <div className="chat-balao" style={{ background: msg.remetente_id === user.id ? '#0b1c36' : '#f1f5f9', color: msg.remetente_id === user.id ? 'white' : '#0b1c36' }}>
+                        <p style={{ margin: 0, wordBreak: 'break-word' }}>{msg.mensagem}</p>
                         {msg.anexo_url && (
-                          <a href={msg.anexo_url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '8px', background: 'rgba(255,255,255,0.2)', padding: '5px 10px', borderRadius: '6px', color: msg.remetente_id === user.id ? 'white' : '#0b1c36', textDecoration: 'underline', fontWeight: 'bold' }}>
+                          <a href={msg.anexo_url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '8px', background: 'rgba(255,255,255,0.2)', padding: '5px 10px', borderRadius: '6px', color: msg.remetente_id === user.id ? 'white' : '#0b1c36', textDecoration: 'underline', fontWeight: 'bold', fontSize: '0.85rem' }}>
                             📎 Ver Anexo
                           </a>
                         )}
@@ -218,9 +218,9 @@ function Mensagens() {
                   <div ref={chatEndRef} />
                 </div>
 
-                <form onSubmit={enviarMensagem} style={{ padding: '1rem', borderTop: '1px solid #e2e8f0', display: 'flex', gap: '10px' }}>
-                  <input type="text" placeholder="Escreve a tua mensagem..." value={texto} onChange={(e) => setTexto(e.target.value)} style={{ flex: 1, padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
-                  <button type="submit" disabled={aEnviar} style={{ background: '#0b1c36', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold' }}>
+                <form onSubmit={enviarMensagem} className="chat-input-area">
+                  <input type="text" placeholder="Escreve a tua mensagem..." value={texto} onChange={(e) => setTexto(e.target.value)} className="chat-input" />
+                  <button type="submit" disabled={aEnviar} className="chat-btn-enviar">
                     {aEnviar ? '...' : 'Enviar'}
                   </button>
                 </form>

@@ -16,6 +16,7 @@ import GerirTemas from "./pages/GerirTemas";
 import PedidosAcesso from "./pages/PedidosAcesso";
 import GerirAulas from "./pages/GerirAulas";
 import AulasAoVivoProfessor from "./pages/AulasAoVivoProfessor";
+import BibliotecaProfessor from "./pages/BibliotecaProfessor";
 import Configuracoes from "./pages/Configuracoes";
 
 // Páginas do Estudante
@@ -24,6 +25,7 @@ import MinhasDisciplinasEstudante from "./pages/MinhasDisciplinasEstudante";
 import DisciplinasDaClasseEstudante from "./pages/DisciplinasDaClasseEstudante";
 import AulasDaDisciplinaEstudante from "./pages/AulasDaDisciplinaEstudante";
 import EnviarExercicio from "./pages/EnviarExercicio";
+import BibliotecaEstudante from "./pages/BibliotecaEstudante";
 import AulaAoVivo from "./pages/AulaAoVivo";
 
 // Páginas Partilhadas
@@ -33,7 +35,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* ===== PÁGINA INICIAL (agora é o Login) ===== */}
+        {/* ===== PÁGINA INICIAL = LOGIN ===== */}
         <Route path="/" element={<Login />} />
 
         {/* ===== AUTENTICAÇÃO ===== */}
@@ -51,6 +53,7 @@ function App() {
         <Route path="/dashboard/pedidos" element={<PedidosAcesso />} />
         <Route path="/dashboard/aulas/:disciplinaId" element={<GerirAulas />} />
         <Route path="/dashboard/aulas-vivo-prof" element={<AulasAoVivoProfessor />} />
+        <Route path="/dashboard/biblioteca" element={<BibliotecaProfessor />} />
         <Route path="/dashboard/configuracoes" element={<Configuracoes />} />
 
         {/* ===== ROTAS DO ESTUDANTE ===== */}
@@ -59,6 +62,7 @@ function App() {
         <Route path="/dashboard-estudante/classe/:classeId" element={<DisciplinasDaClasseEstudante />} />
         <Route path="/dashboard-estudante/disciplinas/:disciplinaId/aulas" element={<AulasDaDisciplinaEstudante />} />
         <Route path="/dashboard-estudante/enviar-exercicio" element={<EnviarExercicio />} />
+        <Route path="/dashboard-estudante/biblioteca" element={<BibliotecaEstudante />} />
         <Route path="/dashboard-estudante/configuracoes" element={<Configuracoes />} />
 
         {/* ===== ROTAS PARTILHADAS ===== */}

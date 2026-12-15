@@ -84,6 +84,7 @@ function DashboardEstudante() {
           <Link to="/dashboard-estudante" className="nav-item active"><span>🏠</span> Início</Link>
           <Link to="/dashboard-estudante/disciplinas" className="nav-item"><span>📖</span> Minhas Disciplinas</Link>
           <Link to="/dashboard-estudante/enviar-exercicio" className="nav-item"><span>📤</span> Enviar Exercício</Link>
+          <Link to="/dashboard-estudante/biblioteca" className="nav-item"><span>📚</span> Biblioteca</Link>
           <Link to="/dashboard/mensagens" className="nav-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span><span>💬</span> Mensagens</span>
             {naoLidas > 0 && (
