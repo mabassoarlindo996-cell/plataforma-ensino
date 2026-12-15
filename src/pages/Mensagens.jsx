@@ -15,7 +15,7 @@ function Mensagens() {
   const [alunoSelecionado, setAlunoSelecionado] = useState(null)
   const [aEnviar, setAEnviar] = useState(false)
   const [naoLidasPorAluno, setNaoLidasPorAluno] = useState({})
-  const [mostrarLista, setMostrarLista] = useState(true) // Controla a lista no telemóvel
+  const [mostrarLista, setMostrarLista] = useState(true)
   const chatEndRef = useRef(null)
 
   useEffect(() => {
@@ -29,7 +29,7 @@ function Mensagens() {
         if (profile?.role === 'estudante') {
           const { data: prof } = await supabase.from('profiles').select('id').eq('role', 'professor').limit(1).single()
           if (prof) setProfessorId(prof.id)
-          setMostrarLista(false) // Aluno não vê lista
+          setMostrarLista(false)
         }
 
         if (profile?.role === 'professor') {
@@ -119,9 +119,19 @@ function Mensagens() {
     setAEnviar(false)
   }
 
+  // FUNÇÃO DE APAGAR MENSAGEM
+  const apagarMensagem = async (id) => {
+    const confirmar = window.confirm("Tens a certeza que queres apagar esta mensagem?")
+    if (confirmar) {
+      const { error } = await supabase.from('mensagens').delete().eq('id', id)
+      if (!error) fetchMensagens()
+      else alert("Erro ao apagar: " + error.message)
+    }
+  }
+
   const selecionarAluno = (id) => {
     setAlunoSelecionado(id)
-    setMostrarLista(false) // Fecha a lista no telemóvel
+    setMostrarLista(false)
   }
 
   const voltarLista = () => {
@@ -155,7 +165,6 @@ function Mensagens() {
         </header>
 
         <div className="chat-container">
-          {/* LISTA DE ALUNOS (Professor) - Escondida no mobile quando há conversa */}
           {role === 'professor' && (
             <div className={`chat-alunos ${!mostrarLista ? 'mobile-hidden' : ''}`}>
               <h3 style={{ color: '#0b1c36', marginBottom: '1rem', fontSize: '1rem' }}>Alunos</h3>
@@ -182,7 +191,6 @@ function Mensagens() {
             </div>
           )}
 
-          {/* ÁREA DO CHAT - Escondida no mobile se estiver a ver a lista */}
           <div className={`chat-area ${role === 'professor' && mostrarLista ? 'mobile-hidden' : ''}`}>
             {role === 'professor' && !alunoSelecionado ? (
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, color: '#64748b', padding: '2rem' }}>
@@ -202,16 +210,26 @@ function Mensagens() {
                 <div className="chat-mensagens">
                   {mensagens.map(msg => (
                     <div key={msg.id} style={{ display: 'flex', justifyContent: msg.remetente_id === user.id ? 'flex-end' : 'flex-start' }}>
-                      <div className="chat-balao" style={{ background: msg.remetente_id === user.id ? '#0b1c36' : '#f1f5f9', color: msg.remetente_id === user.id ? 'white' : '#0b1c36' }}>
+                      <div className="chat-balao" style={{ background: msg.remetente_id === user.id ? '#0b1c36' : '#f1f5f9', color: msg.remetente_id === user.id ? 'white' : '#0b1c36', position: 'relative' }}>
                         <p style={{ margin: 0, wordBreak: 'break-word' }}>{msg.mensagem}</p>
                         {msg.anexo_url && (
                           <a href={msg.anexo_url} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '8px', background: 'rgba(255,255,255,0.2)', padding: '5px 10px', borderRadius: '6px', color: msg.remetente_id === user.id ? 'white' : '#0b1c36', textDecoration: 'underline', fontWeight: 'bold', fontSize: '0.85rem' }}>
                             📎 Ver Anexo
                           </a>
                         )}
-                        <span style={{ fontSize: '0.7rem', opacity: 0.7, display: 'block', marginTop: '5px', textAlign: msg.remetente_id === user.id ? 'right' : 'left' }}>
-                          {new Date(msg.created_at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
-                        </span>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '5px' }}>
+                          <span style={{ fontSize: '0.7rem', opacity: 0.7 }}>
+                            {new Date(msg.created_at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                          {/* BOTÃO APAGAR - só para quem enviou */}
+                          {msg.remetente_id === user.id && (
+                            <button 
+                              onClick={() => apagarMensagem(msg.id)}
+                              style={{ background: 'transparent', border: 'none', color: msg.remetente_id === user.id ? '#fca5a5' : '#ef4444', cursor: 'pointer', fontSize: '0.8rem', marginLeft: '10px' }}>
+                              🗑️
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   ))}
