@@ -130,14 +130,16 @@ function Login() {
           </form>
 
           <div className="voltar-link">
-            <Link to="/">← Voltar para o início</Link>
-            <br /><br />
-            <Link to="/registo" style={{ fontWeight: 'bold', color: '#0b1c36' }}>
-              Ainda não tens conta? Regista-te aqui.
+            <Link to="/" style={{ fontWeight: 'bold' }}>
+              ← Voltar para o início
             </Link>
             <br /><br />
-            {/* NOVO LINK: Confirmar Pagamento */}
-            <Link to="/confirmar-pagamento" style={{ fontWeight: 'bold', color: '#f59e0b' }}>
+            <span className="texto-registo">Ainda não tens conta? </span>
+            <Link to="/registo" className="link-registo">
+              Regista-te aqui.
+            </Link>
+            <br /><br />
+            <Link to="/confirmar-pagamento" className="link-pagamento">
               Já pagaste? Envia o comprovativo aqui.
             </Link>
           </div>

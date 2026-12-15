@@ -1,11 +1,12 @@
-/* Garante que o ecrã ocupa 100% da tela */
+/* ========================================= */
+/* ESTILOS GERAIS (COMPUTADOR)               */
+/* ========================================= */
 .login-wrapper {
   display: flex;
   min-height: 100vh;
   width: 100vw;
 }
 
-/* --- LADO ESQUERDO (Azul Escuro) --- */
 .login-left {
   flex: 1;
   background-color: #0b1c36;
@@ -68,7 +69,6 @@
 .quote-box h2 { font-size: 1.3rem; font-weight: 600; line-height: 1.5; margin-bottom: 1rem; color: #ffffff; }
 .quote-box p { font-size: 0.95rem; color: #cbd5e1; }
 
-/* --- LADO DIREITO (Cartão Branco) --- */
 .login-right {
   flex: 1;
   background-color: #f8fafc;
@@ -94,7 +94,6 @@
 .login-card h2 { text-align: center; color: #0b1c36; font-size: 1.7rem; margin-bottom: 0.5rem; }
 .subtitle { text-align: center; color: #64748b; margin-bottom: 2rem; font-size: 0.95rem; }
 
-/* Inputs */
 .login-form { display: flex; flex-direction: column; gap: 1.2rem; }
 .input-field { position: relative; display: flex; align-items: center; }
 .input-icon { position: absolute; left: 1rem; color: #94a3b8; font-size: 1.1rem; }
@@ -135,45 +134,98 @@
 .voltar-link a:hover { color: #0b1c36; text-decoration: underline; }
 
 /* ========================================= */
-/* MEDIA QUERIES - RESPONSIVIDADE TELEMÓVEL  */
+/* MEDIA QUERIES - TELEMÓVEL (≤ 768px)       */
 /* ========================================= */
 @media (max-width: 768px) {
-  /* Coloca as duas metades em coluna (uma em cima da outra) */
   .login-wrapper {
     flex-direction: column;
   }
 
-  /* A parte azul fica em cima, mais curta */
   .login-left {
     padding: 2rem 1rem;
-    min-height: 40vh;
+    min-height: 35vh;
+    background-color: #0f172a;
   }
 
-  .quote-box h2 {
-    font-size: 1.1rem;
-  }
+  .brand h1 { font-size: 1.5rem; }
+  .quote-box h2 { font-size: 1rem; }
+  .quote-box p { font-size: 0.85rem; }
 
-  /* O cartão de login ocupa o resto do ecrã */
   .login-right {
-    padding: 1rem;
-    width: 100%;
+    padding: 1.5rem;
     flex: 1;
+    background-color: #0f172a;
   }
 
   .login-card {
     padding: 1.5rem;
     width: 100%;
-    box-shadow: none; /* Remove a sombra no telemóvel para ficar mais limpo */
-    background: transparent; /* Fundo transparente para usar o fundo do lado direito */
+    background-color: #1e293b;
+    box-shadow: none;
+    border: 1px solid #334155;
   }
 
-  .login-card h2 {
-    font-size: 1.5rem;
+  .login-card h2 { color: #ffffff; font-size: 1.5rem; }
+  .subtitle { color: #cbd5e1; }
+  .card-header h3 { color: #cbd5e1; }
+
+  .input-field input {
+    background-color: #0f172a;
+    border: 1px solid #334155;
+    color: #f8fafc;
   }
+
+  .input-field input::placeholder { color: #64748b; }
+  .input-field input:focus { border-color: #f59e0b; background-color: #0f172a; }
+  .input-icon { color: #64748b; }
+
+  .form-options { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .remember-me { color: #cbd5e1; }
   
-  .form-options {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+  /* Cor do "Recuperar a palavra-passe" (amarelo/dourado) */
+  .forgot-password { color: #f59e0b; }
+
+  .btn-entrar {
+    background: #f59e0b;
+    color: #0b1c36;
+    font-weight: bold;
+  }
+
+  /* TEXTO "Ainda não tens conta?" A BRANCO */
+  .texto-registo {
+    color: #ffffff;
+    font-weight: 500;
+  }
+
+  /* LINK "Regista-te aqui." COM A MESMA COR DO RECUPERAR SENHA (AMARELO) */
+  .link-registo {
+    color: #f59e0b !important;
+    font-weight: bold;
+    text-decoration: underline;
+  }
+
+  .link-registo:hover {
+    color: #fcd34d !important;
+  }
+
+  /* LINK "Já pagaste? Envia o comprovativo aqui." A BRANCO */
+  .link-pagamento {
+    color: #ffffff !important;
+    font-weight: bold;
+    text-decoration: underline;
+  }
+
+  .link-pagamento:hover {
+    color: #cbd5e1 !important;
+  }
+
+  /* Links genéricos (Voltar ao início, etc.) a branco */
+  .voltar-link a {
+    color: #ffffff;
+    font-weight: bold;
+  }
+
+  .voltar-link a:hover {
+    color: #cbd5e1;
   }
 }

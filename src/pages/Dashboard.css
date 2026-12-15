@@ -1,4 +1,6 @@
-/* Layout Geral */
+/* ========================================= */
+/* ESTILOS GERAIS (COMPUTADOR)               */
+/* ========================================= */
 .dashboard-layout {
   display: flex;
   min-height: 100vh;
@@ -6,7 +8,6 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-/* --- BARRA LATERAL (SIDEBAR) --- */
 .sidebar {
   width: 260px;
   background-color: #0b1c36;
@@ -16,7 +17,6 @@
   border-right: 1px solid #1e3a8a;
   min-height: 100vh;
   flex-shrink: 0;
-  transition: transform 0.3s ease;
 }
 
 .sidebar-brand {
@@ -75,7 +75,6 @@
 
 .btn-logout:hover { background: #ef4444; color: white; }
 
-/* --- CONTEÚDO PRINCIPAL --- */
 .dashboard-content {
   flex: 1;
   padding: 2rem 3rem;
@@ -92,7 +91,6 @@
 .header-left h1 { font-size: 1.8rem; color: #0b1c36; margin-bottom: 0.3rem; }
 .header-left p { color: #64748b; font-size: 0.95rem; }
 
-/* --- GRELHA DE ESTATÍSTICAS --- */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -129,7 +127,6 @@
 .stat-label { font-size: 0.85rem; color: #64748b; margin-bottom: 0.2rem; }
 .stat-value { font-size: 1.8rem; color: #0b1c36; font-weight: bold; }
 
-/* --- SECÇÕES --- */
 .section-card {
   background: white;
   padding: 1.5rem;
@@ -147,73 +144,145 @@
 
 .empty-state { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; }
 
-/* --- BOTÃO DE MENU MOBILE (Escondido no PC) --- */
-.mobile-menu-btn {
-  display: none; /* Escondido por defeito */
-  font-size: 1.5rem;
-  background: none;
-  border: none;
-  color: #0b1c36;
-  cursor: pointer;
-  margin-right: 10px;
-}
-
 /* ========================================= */
-/* MEDIA QUERIES - RESPONSIVIDADE TELEMÓVEL  */
+/* MEDIA QUERIES - TELEMÓVEL (≤ 768px)       */
 /* ========================================= */
 @media (max-width: 768px) {
   .dashboard-layout {
     flex-direction: column;
+    background-color: #0f172a;
   }
 
-  /* Esconde a barra lateral por defeito no telemóvel */
+  /* Barra lateral transformada em bloco no topo */
   .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100vh;
-    z-index: 1000;
-    transform: translateX(-100%);
-  }
-
-  .sidebar.open {
-    transform: translateX(0);
-  }
-
-  /* MOSTRA o botão de menu no telemóvel */
-  .mobile-menu-btn {
-    display: block;
-  }
-
-  .dashboard-header {
+    width: 100%;
+    min-height: auto;
+    padding: 1rem;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+    border-right: none;
+    border-bottom: 1px solid #1e3a8a;
+    position: static;
+  }
+
+  .sidebar-brand {
+    padding: 0 0 1rem 0;
+    border-bottom: 1px solid #1e3a8a;
+    margin-bottom: 1rem;
+    justify-content: center;
+  }
+
+  .sidebar-brand h2 { font-size: 1rem; }
+  .sidebar-subtitle { display: none; }
+
+  /* Menu em grelha de 2 colunas (blocos) */
+  .sidebar-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0;
+    width: 100%;
+    margin-bottom: 1rem;
+  }
+
+  .nav-item {
+    padding: 0.7rem 0.5rem;
+    font-size: 0.8rem;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    border-left: none;
+    justify-content: center;
+    text-align: center;
+    color: #cbd5e1;
+    white-space: normal;
+    line-height: 1.2;
+  }
+
+  .nav-item:hover, .nav-item.active {
+    background-color: #f59e0b;
+    color: #0b1c36;
+    border-left: none;
+    font-weight: bold;
+  }
+
+  /* Botão Terminar Sessão como bloco no fim, ocupando toda a largura */
+  .btn-logout {
+    margin: 0;
+    padding: 0.8rem;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    width: 100%;
+    background-color: rgba(239, 68, 68, 0.2);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    text-align: center;
   }
 
   .dashboard-content {
     padding: 1rem;
   }
 
-  .stats-grid {
-    grid-template-columns: 1fr;
+  .dashboard-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
   }
 
+  /* TÍTULOS E TEXTOS A BRANCO */
+  .header-left h1 { color: #ffffff; font-size: 1.5rem; }
+  .header-left p { color: #cbd5e1; }
+
+  /* Cartões escuros com texto branco */
+  .stat-card, .section-card {
+    background: #1e293b;
+    box-shadow: none;
+    border: 1px solid #334155;
+  }
+
+  .stat-label { color: #cbd5e1; }
+  .stat-value { color: #ffffff; }
+
+  .section-card h2 {
+    color: #ffffff;
+    border-bottom-color: #334155;
+  }
+
+  .empty-state { color: #cbd5e1; }
+
+  /* ESTATÍSTICAS NA HORIZONTAL (2 ou 3 colunas) */
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .stat-card {
+    padding: 0.8rem;
+    flex-direction: column;
+    text-align: center;
+    gap: 0.5rem;
+  }
+
+  .stat-icon {
+    width: 35px;
+    height: 35px;
+    font-size: 1rem;
+  }
+
+  .stat-value { font-size: 1.2rem; }
+  .stat-label { font-size: 0.7rem; }
+
+  /* Tabela: texto branco e legível */
   .section-card table {
     display: block;
     overflow-x: auto;
     white-space: nowrap;
   }
-  
-  /* Ajuste do cabeçalho para ficar bonito com o botão */
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
+
+  .section-card table th {
+    color: #94a3b8 !important;
   }
-  
-  .header-left h1 {
-    font-size: 1.3rem;
+
+  .section-card table td {
+    color: #ffffff !important;
   }
 }
